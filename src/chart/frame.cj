@@ -138,45 +138,65 @@ public class PlotFrame {
         }
     }
 
-    /** 绘制 x 轴分类标签 (仅分类轴) */
+    /** 绘制 x 轴分类标签 (仅分类轴); 分类过密时按步长抽稀, 避免标签重叠 */
     public func drawXLabels(labels: Array<String>): Unit {
         if (this.numericX) {
             return
         }
         let n = labels.size
+        if (n == 0) {
+            return
+        }
+        let bw = this.bandWidth(n)
+        let maxW = maxTextWidthPx(labels, 13.0)
+        let step = labelStep(bw, maxW)
         var i = 0
         while (i < n) {
-            this.doc.text(this.bandCenter(i, n), this.y0 + this.h + 22.0,
-                          labels[i], "middle", 13.0, this.opts.theme.textColor, 0.0)
+            if (i % step == 0) {
+                this.doc.text(this.bandCenter(i, n), this.y0 + this.h + 22.0,
+                              labels[i], "middle", 13.0, this.opts.theme.textColor, 0.0)
+            }
             i = i + 1
         }
     }
 
-    /** 绘制图例 (右上角) */
+    /** 绘制图例 (右上角); 条目多或文字长时自动折行, 宽度按估算的文字宽度计算 */
     public func drawLegend(names: Array<String>): Unit {
         if (names.size == 0) {
             return
         }
         let th = this.opts.theme
-        let lh = 20.0
-        let bw = 14.0
-        var maxLen = 0
-        for (nm in names) {
-            if (nm.size > maxLen) {
-                maxLen = nm.size
-            }
-        }
-        let boxW = 40.0 + Float64(maxLen) * 8.0
-        let boxH = lh * Float64(names.size) + 14.0
+        let fs = 13.0
+        let lh = 22.0
+        let pad = 10.0
+        let maxW = this.w * 0.6
+        let lay = layoutLegend(names, maxW, fs, lh)
+        let boxW = lay.boxW + pad * 2.0
         let bx = this.x0 + this.w - boxW - 10.0
         let by = this.y0 + 10.0
+        this.doc.rect(bx, by, boxW, lay.boxH, th.background, th.gridColor, 1.0)
 
-        this.doc.rect(bx, by, boxW, boxH, th.background, th.gridColor, 1.0)
+        var row = 0
+        var rowW = 0.0
+        var rowItems = 0
         var i = 0
         while (i < names.size) {
-            let cy = by + 14.0 + lh * Float64(i) + lh / 2.0 - 5.0
-            this.doc.rect(bx + 10.0, cy, bw, bw, th.seriesColor(i), "", 0.0)
-            this.doc.text(bx + 30.0, cy + bw - 2.0, names[i], "start", 13.0, th.textColor, 0.0)
+            let w = LEGEND_SWATCH + 6.0 + textWidthPx(names[i], fs)
+            let add = if (rowItems > 0) { w + LEGEND_GAP } else { w }
+            var x = pad
+            if (rowItems > 0 && rowW + add > maxW) {
+                row = row + 1
+                rowItems = 1
+                rowW = w
+            } else {
+                rowW = rowW + add
+                rowItems = rowItems + 1
+                x = pad + rowW - w
+            }
+            let y = by + 10.0 + Float64(row) * lh
+            this.doc.rect(bx + x, y, LEGEND_SWATCH, LEGEND_SWATCH, th.seriesColor(i), "", 0.0)
+            this.doc.text(bx + x + LEGEND_TEXT_GAP, y + LEGEND_SWATCH - 1.0,
+                          names[i], "start", fs, th.textColor, 0.0)
             i = i + 1
         }
     }

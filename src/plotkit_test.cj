@@ -365,6 +365,191 @@ func testStreamAggSkipsBlankLinesBeforeHeader(): Unit {
     removeQuietly(p)
 }
 
+// ---------- 文本度量与图例布局 ----------
+
+@Test
+func testTextWidthEmAscii(): Unit {
+    @Expect(abs(textWidthEm("abc") - 1.65) < 1e-9)
+}
+
+@Test
+func testTextWidthEmCjk(): Unit {
+    @Expect(abs(textWidthEm("中文") - 2.0) < 1e-9)
+}
+
+@Test
+func testTextWidthEmMixed(): Unit {
+    @Expect(abs(textWidthEm("A中") - 1.55) < 1e-9)
+}
+
+@Test
+func testTextWidthEmEmpty(): Unit {
+    @Expect(textWidthEm("") == 0.0)
+}
+
+@Test
+func testTextWidthPxScalesWithFontSize(): Unit {
+    @Expect(abs(textWidthPx("ab", 10.0) - 11.0) < 1e-9)
+    @Expect(abs(textWidthPx("ab", 20.0) - 22.0) < 1e-9)
+}
+
+@Test
+func testMaxTextWidthPxPicksWidest(): Unit {
+    @Expect(abs(maxTextWidthPx(["a", "中文"], 10.0) - 20.0) < 1e-9)
+}
+
+@Test
+func testMaxTextWidthPxEmpty(): Unit {
+    @Expect(maxTextWidthPx(Array<String>(), 13.0) == 0.0)
+}
+
+@Test
+func testLabelStepKeepsAllWhenWide(): Unit {
+    @Expect(labelStep(80.0, 20.0) == 1)
+    @Expect(labelStep(40.0, 30.0) == 1)
+}
+
+@Test
+func testLabelStepThinsWhenNarrow(): Unit {
+    let st = labelStep(20.0, 60.0)
+    @Expect(st == 4)
+    @Expect(20.0 * Float64(st) >= 70.0)
+}
+
+@Test
+func testLabelStepHandlesZeroBand(): Unit {
+    @Expect(labelStep(0.0, 50.0) == 1)
+}
+
+@Test
+func testLayoutLegendEmpty(): Unit {
+    let l = layoutLegend(Array<String>(), 300.0, 13.0, 22.0)
+    @Expect(l.rows == 0 && l.cols == 0)
+    @Expect(l.boxW == 0.0 && l.boxH == 0.0)
+}
+
+@Test
+func testLayoutLegendSingleItem(): Unit {
+    let l = layoutLegend(["a"], 300.0, 13.0, 22.0)
+    @Expect(l.rows == 1 && l.cols == 1)
+    @Expect(abs(l.boxW - (14.0 + 6.0 + 0.55 * 13.0)) < 1e-9)
+    @Expect(abs(l.boxH - 36.0) < 1e-9)
+}
+
+@Test
+func testLayoutLegendFitsOneRow(): Unit {
+    let l = layoutLegend(["a", "b"], 400.0, 13.0, 22.0)
+    @Expect(l.rows == 1 && l.cols == 2)
+}
+
+@Test
+func testLayoutLegendWrapsLongNames(): Unit {
+    let names = ["第一组", "第二组", "第三组", "第四组", "第五组"]
+    let l = layoutLegend(names, 200.0, 13.0, 22.0)
+    @Expect(l.rows == 3)
+    @Expect(l.cols == 2)
+}
+
+@Test
+func testLayoutLegendRespectsMaxWidth(): Unit {
+    let names = ["第一组", "第二组", "第三组", "第四组", "第五组"]
+    let l = layoutLegend(names, 200.0, 13.0, 22.0)
+    @Expect(l.boxW <= 200.0)
+    @Expect(l.boxW > 0.0)
+}
+
+// ---------- 其它辅助函数 ----------
+
+@Test
+func testExtentReturnsMinMax(): Unit {
+    let e = extent([3.0, 1.0, 2.0])
+    @Expect(e.size == 2)
+    @Expect(e[0] == 1.0 && e[1] == 3.0)
+}
+
+@Test
+func testExtentEmptyFallback(): Unit {
+    let e = extent(Array<Float64>())
+    @Expect(e[0] == 0.0 && e[1] == 1.0)
+}
+
+@Test
+func testSeriesColorWrapsAround(): Unit {
+    let t = lightTheme()
+    @Expect(t.seriesColor(t.paletteSize()) == t.seriesColor(0))
+    @Expect(t.seriesColor(1) != t.seriesColor(0))
+}
+
+@Test
+func testSeriesColorNegativeIndexWraps(): Unit {
+    let t = lightTheme()
+    @Expect(t.seriesColor(-1) == t.seriesColor(t.paletteSize() - 1))
+}
+
+@Test
+func testThemePaletteSizes(): Unit {
+    @Expect(lightTheme().paletteSize() == 8)
+    @Expect(darkTheme().paletteSize() == 8)
+}
+
+@Test
+func testDarkThemeAdjustedForContrast(): Unit {
+    let d = darkTheme()
+    @Expect(d.background == "#1e1e1e")
+    @Expect(d.textColor == "#d4d4d4")
+    @Expect(d.axisColor == "#8a8a8a")
+}
+
+@Test
+func testEscapeXmlSpecialChars(): Unit {
+    @Expect(escapeXml("a&b") == "a&amp;b")
+    @Expect(escapeXml("<x>") == "&lt;x&gt;")
+    @Expect(escapeXml("\"q\"") == "&quot;q&quot;")
+    @Expect(escapeXml("it's") == "it&apos;s")
+}
+
+@Test
+func testIsKnownAggRecognizesFive(): Unit {
+    @Expect(isKnownAgg("mean"))
+    @Expect(isKnownAgg("sum"))
+    @Expect(isKnownAgg("count"))
+    @Expect(isKnownAgg("min"))
+    @Expect(isKnownAgg("max"))
+    @Expect(!isKnownAgg("median"))
+}
+
+@Test
+func testAggOfUnknownFallsBackToMean(): Unit {
+    let v = [1.0, 2.0, 3.0]
+    @Expect(abs(aggOf(v, "median") - 2.0) < 1e-9)
+    @Expect(abs(aggOf(v, "max") - 3.0) < 1e-9)
+    @Expect(abs(aggOf(v, "count") - 3.0) < 1e-9)
+}
+
+@Test
+func testLinearScaleDegenerateDomain(): Unit {
+    let s = LinearScale(5.0, 5.0, 0.0, 100.0)
+    @Expect(s.map(5.0) == 0.0)
+}
+
+@Test
+func testBarChartThinsCrowdedCategoryLabels(): Unit {
+    let labels = ArrayList<String> ()
+    let values = ArrayList<Float64>()
+    var i = 0
+    while (i < 30) {
+        labels.add("k${i}")
+        values.add(Float64(i))
+        i = i + 1
+    }
+    let o = ChartOptions()
+    let s = barChart(labels.toArray(), values.toArray(), o).render()
+    // 30 个分类放不下全部标签, 应抽稀: 第 1 个不画, 第 2 个保留
+    @Expect(s.indexOf(">k1<") == None)
+    @Expect(s.indexOf(">k2<") != None)
+    @Expect(countOf(s, ">k") < 30)
+}
+
 // ---------- 工具 ----------
 
 func tempPath(name: String): String {

@@ -55,10 +55,10 @@ public func darkTheme(): Theme {
     return Theme(
         "#1e1e1e",
         "#252526",
-        "#6a6a6a",
-        "#3a3a3a",
-        "#c8c8c8",
-        "#f0f0f0",
+        "#8a8a8a",
+        "#3f3f3f",
+        "#d4d4d4",
+        "#f5f5f5",
         ["#7fb3ff", "#ffb454", "#8fd47c", "#ff8a80", "#7fd4d0", "#d9a7d4", "#ffe066", "#c9a98c"]
     )
 }
