@@ -59,7 +59,8 @@ public func barChartGrouped(labels: Array<String>, series: Array<Series>, opts: 
                 rh = 1.0
                 ry = base - 1.0
             }
-            frame.doc.rect(left, ry, barW, rh, color, "", 0.0)
+            let rx = if (barW / 2.0 < 4.0) { barW / 2.0 } else { 4.0 }
+            frame.doc.roundedRect(left, ry, barW, rh, color, rx)
             pts.add(left + barW / 2.0)
             pts.add(ry)
             if (opts.showValues) {

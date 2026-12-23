@@ -133,7 +133,7 @@ public func layoutLegend(names: Array<String>, maxW: Float64,
 }
 
 /** 全项目统一的字号层级 */
-public let FS_TITLE: Float64 = 20.0
+public let FS_TITLE: Float64 = 22.0
 public let FS_AXIS: Float64 = 14.0
 public let FS_TICK: Float64 = 12.5
 public let FS_VALUE: Float64 = 11.5

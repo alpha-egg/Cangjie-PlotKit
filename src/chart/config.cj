@@ -42,12 +42,12 @@ public class Theme {
 public func lightTheme(): Theme {
     return Theme(
         "#ffffff",
-        "#fafafa",
-        "#888888",
-        "#e8e8e8",
-        "#555555",
-        "#222222",
-        ["#4e79a7", "#f28e2b", "#e15759", "#76b7b2", "#59a14f", "#edc948", "#b07aa1", "#ff9da7"]
+        "#ffffff",
+        "#cccccc",
+        "#e6e6e6",
+        "#666666",
+        "#1a1a1a",
+        ["#4c72b0", "#dd8452", "#55a868", "#c44e52", "#8172b3", "#937860", "#da8bc3", "#8c8c8c", "#ccb974", "#64b5cd"]
     )
 }
 
@@ -59,7 +59,7 @@ public func darkTheme(): Theme {
         "#3f3f3f",
         "#d4d4d4",
         "#f5f5f5",
-        ["#82b4e6", "#ffb74d", "#ff8a80", "#80cbc4", "#aed581", "#ffe082", "#ce93d8", "#f48fb1"]
+        ["#82b4e6", "#ffb74d", "#ff8a80", "#80cbc4", "#aed581", "#ffe082", "#ce93d8", "#f48fb1", "#c9a98c", "#b0b0b0"]
     )
 }
 

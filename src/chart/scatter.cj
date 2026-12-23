@@ -43,7 +43,7 @@ public func scatterChartMulti(series: Array<XYSeries>, opts: ChartOptions): Plot
         while (i < n) {
             let cx = frame.mapX(s.xs[i])
             let cy = frame.yScale.map(s.ys[i])
-            frame.doc.circle(cx, cy, 4.0, color, th.background, 1.2, 0.85)
+            frame.doc.circle(cx, cy, 4.5, color, th.background, 1.5, 0.9)
             allPts.add(cx)
             allPts.add(cy)
             i = i + 1
@@ -90,5 +90,5 @@ private func drawTrend(frame: PlotFrame, s: XYSeries, color: String): Unit {
     let y2 = fit[0] * xhi + fit[1]
     frame.doc.dashedLine(frame.mapX(xlo), frame.yScale.map(y1),
                          frame.mapX(xhi), frame.yScale.map(y2),
-                         color, 1.8, "6 4")
+                         color, 2.0, "8 5")
 }

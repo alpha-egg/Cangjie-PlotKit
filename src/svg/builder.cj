@@ -79,6 +79,11 @@ public class SvgDoc {
         return this
     }
 
+    public func roundedRect(x: Float64, y: Float64, w: Float64, h: Float64, fill: String, rx: Float64): SvgDoc {
+        this.parts.add("<rect x=\"${coord(x)}\" y=\"${coord(y)}\" width=\"${coord(w)}\" height=\"${coord(h)}\" rx=\"${coord(rx)}\" ry=\"${coord(rx)}\" fill=\"${fill}\"/>")
+        return this
+    }
+
     public func line(x1: Float64, y1: Float64, x2: Float64, y2: Float64, stroke: String, strokeWidth: Float64): SvgDoc {
         let s = "<line x1=\"${coord(x1)}\" y1=\"${coord(y1)}\" x2=\"${coord(x2)}\" y2=\"${coord(y2)}\" stroke=\"${stroke}\" stroke-width=\"${coord(strokeWidth)}\"/>"
         this.parts.add(s)
@@ -126,6 +131,19 @@ public class SvgDoc {
     public func text(x: Float64, y: Float64, content: String, anchor: String, fontSize: Float64, fill: String, rotate: Float64): SvgDoc {
         var s = "<text x=\"${coord(x)}\" y=\"${coord(y)}\" text-anchor=\"${anchor}\" font-size=\"${coord(fontSize)}\" fill=\"${fill}\""
         s = s + " font-family=\"sans-serif\""
+        if (rotate != 0.0) {
+            s = s + " transform=\"rotate(${coord(rotate)} ${coord(x)} ${coord(y)})\""
+        }
+        s = s + ">${escapeXml(content)}</text>"
+        this.parts.add(s)
+        return this
+    }
+
+    /** 带粗细的文字, weight 取 "700" 等 CSS 字重 */
+    public func textW(x: Float64, y: Float64, content: String, anchor: String, fontSize: Float64,
+                      fill: String, rotate: Float64, weight: String): SvgDoc {
+        var s = "<text x=\"${coord(x)}\" y=\"${coord(y)}\" text-anchor=\"${anchor}\" font-size=\"${coord(fontSize)}\" fill=\"${fill}\""
+        s = s + " font-family=\"sans-serif\" font-weight=\"${weight}\""
         if (rotate != 0.0) {
             s = s + " transform=\"rotate(${coord(rotate)} ${coord(x)} ${coord(y)})\""
         }

@@ -488,8 +488,8 @@ func testSeriesColorNegativeIndexWraps(): Unit {
 
 @Test
 func testThemePaletteSizes(): Unit {
-    @Expect(lightTheme().paletteSize() == 8)
-    @Expect(darkTheme().paletteSize() == 8)
+    @Expect(lightTheme().paletteSize() == 10)
+    @Expect(darkTheme().paletteSize() == 10)
 }
 
 @Test
@@ -577,8 +577,8 @@ func testChooseLegendCornerReturnsMinusOneWhenAllBlocked(): Unit {
 @Test
 func testPaletteRecalibratedForBothThemes(): Unit {
     let l = lightTheme()
-    @Expect(l.paletteSize() == 8)
-    @Expect(l.seriesColor(0) == "#4e79a7")
+    @Expect(l.paletteSize() == 10)
+    @Expect(l.seriesColor(0) == "#4c72b0")
     @Expect(darkTheme().seriesColor(0) == "#82b4e6")
 }
 

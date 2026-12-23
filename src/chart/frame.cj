@@ -42,6 +42,13 @@ public class PlotFrame {
         // y 轴: 以美观刻度的端点作为实际值域
         var ylo = yDataMin
         var yhi = yDataMax
+        if (yhi > ylo) {
+            let span = yhi - ylo
+            yhi = yhi + span * 0.05
+            if (!(opts.fromZero && ylo > 0.0)) {
+                ylo = ylo - span * 0.05
+            }
+        }
         if (opts.fromZero && ylo > 0.0) {
             ylo = 0.0
         }
@@ -78,8 +85,9 @@ public class PlotFrame {
         for (t in ytk) {
             let yy = this.yScale.map(t)
             if (opts.showGrid) {
-                doc.line(px, yy, px + pw, yy, th.gridColor, 1.0)
+                doc.dashedLine(px, yy, px + pw, yy, th.gridColor, 1.0, "3 3")
             }
+            doc.line(px - 4.0, yy, px, yy, th.axisColor, 1.0)
             doc.text(px - 12.0, yy + 4.0, label(t), "end", FS_TICK, th.textColor, 0.0)
         }
 
@@ -90,7 +98,7 @@ public class PlotFrame {
                     for (t in xtk) {
                         let xx = sc.map(t)
                         if (opts.showGrid) {
-                            doc.line(xx, py, xx, py + ph, th.gridColor, 1.0)
+                            doc.dashedLine(xx, py, xx, py + ph, th.gridColor, 1.0, "3 3")
                         }
                         doc.line(xx, py + ph, xx, py + ph + 5.0, th.axisColor, 1.0)
                         doc.text(xx, py + ph + 22.0, label(t), "middle", FS_TICK, th.textColor, 0.0)
@@ -99,13 +107,12 @@ public class PlotFrame {
             }
         }
 
-        // 坐标轴
-        doc.line(px, py, px, py + ph, th.axisColor, 1.5)
-        doc.line(px, py + ph, px + pw, py + ph, th.axisColor, 1.5)
+        // 坐标轴: 只留一条浅色基线, 不再画 L 形轴线
+        doc.line(px, py + ph, px + pw, py + ph, th.axisColor, 1.0)
 
         // 标题
         if (opts.title.size > 0) {
-            doc.text(opts.width / 2.0, 34.0, opts.title, "middle", FS_TITLE, th.titleColor, 0.0)
+            doc.textW(opts.width / 2.0, 36.0, opts.title, "middle", FS_TITLE, th.titleColor, 0.0, "700")
         }
         // y 轴标题 (竖排)
         if (opts.yLabel.size > 0) {
@@ -189,14 +196,12 @@ public class PlotFrame {
             bx = this.x0 + margin
             by = this.y0 + this.h - boxH - margin
         }
-        this.drawLegendBox(names, bx, by, boxW, boxH, fs, lh, pad, maxW)
+        this.drawLegendBox(names, bx, by, fs, lh, pad, maxW)
     }
 
     private func drawLegendBox(names: Array<String>, bx: Float64, by: Float64,
-                               boxW: Float64, boxH: Float64,
                                fs: Float64, lh: Float64, pad: Float64, maxW: Float64): Unit {
         let th = this.opts.theme
-        this.doc.rect(bx, by, boxW, boxH, th.background, th.gridColor, 1.0)
         var row = 0
         var rowW = 0.0
         var rowItems = 0
