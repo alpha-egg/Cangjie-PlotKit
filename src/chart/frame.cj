@@ -80,7 +80,7 @@ public class PlotFrame {
             if (opts.showGrid) {
                 doc.line(px, yy, px + pw, yy, th.gridColor, 1.0)
             }
-            doc.text(px - 12.0, yy + 4.0, label(t), "end", 13.0, th.textColor, 0.0)
+            doc.text(px - 12.0, yy + 4.0, label(t), "end", FS_TICK, th.textColor, 0.0)
         }
 
         // 数值 x 轴的竖直网格线与刻度标签
@@ -93,7 +93,7 @@ public class PlotFrame {
                             doc.line(xx, py, xx, py + ph, th.gridColor, 1.0)
                         }
                         doc.line(xx, py + ph, xx, py + ph + 5.0, th.axisColor, 1.0)
-                        doc.text(xx, py + ph + 22.0, label(t), "middle", 13.0, th.textColor, 0.0)
+                        doc.text(xx, py + ph + 22.0, label(t), "middle", FS_TICK, th.textColor, 0.0)
                     }
                 case None => ()
             }
@@ -105,15 +105,15 @@ public class PlotFrame {
 
         // 标题
         if (opts.title.size > 0) {
-            doc.text(opts.width / 2.0, 34.0, opts.title, "middle", 20.0, th.titleColor, 0.0)
+            doc.text(opts.width / 2.0, 34.0, opts.title, "middle", FS_TITLE, th.titleColor, 0.0)
         }
         // y 轴标题 (竖排)
         if (opts.yLabel.size > 0) {
-            doc.text(20.0, py + ph / 2.0, opts.yLabel, "middle", 14.0, th.textColor, -90.0)
+            doc.text(20.0, py + ph / 2.0, opts.yLabel, "middle", FS_AXIS, th.textColor, -90.0)
         }
         // x 轴标题
         if (opts.xLabel.size > 0) {
-            doc.text(px + pw / 2.0, opts.height - 18.0, opts.xLabel, "middle", 14.0, th.textColor, 0.0)
+            doc.text(px + pw / 2.0, opts.height - 18.0, opts.xLabel, "middle", FS_AXIS, th.textColor, 0.0)
         }
     }
 
@@ -148,34 +148,55 @@ public class PlotFrame {
             return
         }
         let bw = this.bandWidth(n)
-        let maxW = maxTextWidthPx(labels, 13.0)
+        let maxW = maxTextWidthPx(labels, FS_TICK)
         let step = labelStep(bw, maxW)
         var i = 0
         while (i < n) {
             if (i % step == 0) {
                 this.doc.text(this.bandCenter(i, n), this.y0 + this.h + 22.0,
-                              labels[i], "middle", 13.0, this.opts.theme.textColor, 0.0)
+                              labels[i], "middle", FS_TICK, this.opts.theme.textColor, 0.0)
             }
             i = i + 1
         }
     }
 
-    /** 绘制图例 (右上角); 条目多或文字长时自动折行, 宽度按估算的文字宽度计算 */
+    /** 绘制图例 (右上角); 条目多或文字长时自动折行 */
     public func drawLegend(names: Array<String>): Unit {
+        this.drawLegendSmart(names, Array<Float64>())
+    }
+
+    /** 在绘图区内选一个不遮挡数据点的角落绘制图例, 四个角依次尝试 */
+    public func drawLegendSmart(names: Array<String>, pts: Array<Float64>): Unit {
         if (names.size == 0) {
             return
         }
-        let th = this.opts.theme
-        let fs = 13.0
+        let fs = FS_LEGEND
         let lh = 22.0
         let pad = 10.0
         let maxW = this.w * 0.6
         let lay = layoutLegend(names, maxW, fs, lh)
         let boxW = lay.boxW + pad * 2.0
-        let bx = this.x0 + this.w - boxW - 10.0
-        let by = this.y0 + 10.0
-        this.doc.rect(bx, by, boxW, lay.boxH, th.background, th.gridColor, 1.0)
+        let boxH = lay.boxH
+        let margin = 10.0
+        let corner = chooseLegendCorner(this.x0, this.y0, this.w, this.h, boxW, boxH, pts)
+        var bx = this.x0 + this.w - boxW - margin
+        var by = this.y0 + margin
+        if (corner == 1) {
+            bx = this.x0 + margin
+        } else if (corner == 2) {
+            by = this.y0 + this.h - boxH - margin
+        } else if (corner == 3) {
+            bx = this.x0 + margin
+            by = this.y0 + this.h - boxH - margin
+        }
+        this.drawLegendBox(names, bx, by, boxW, boxH, fs, lh, pad, maxW)
+    }
 
+    private func drawLegendBox(names: Array<String>, bx: Float64, by: Float64,
+                               boxW: Float64, boxH: Float64,
+                               fs: Float64, lh: Float64, pad: Float64, maxW: Float64): Unit {
+        let th = this.opts.theme
+        this.doc.rect(bx, by, boxW, boxH, th.background, th.gridColor, 1.0)
         var row = 0
         var rowW = 0.0
         var rowItems = 0

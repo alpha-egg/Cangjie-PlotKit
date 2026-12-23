@@ -550,6 +550,68 @@ func testBarChartThinsCrowdedCategoryLabels(): Unit {
     @Expect(countOf(s, ">k") < 30)
 }
 
+// ---------- 美化: 图例落角、配色与字号层级 ----------
+
+@Test
+func testChooseLegendCornerDefaultsToRightTop(): Unit {
+    @Expect(chooseLegendCorner(0.0, 0.0, 400.0, 300.0, 80.0, 40.0, Array<Float64>()) == 0)
+}
+
+@Test
+func testChooseLegendCornerMovesLeftWhenRightBlocked(): Unit {
+    @Expect(chooseLegendCorner(0.0, 0.0, 400.0, 300.0, 80.0, 40.0, [380.0, 30.0]) == 1)
+}
+
+@Test
+func testChooseLegendCornerFallsBackToBottom(): Unit {
+    // 上排两个角都被挡, 落到右下
+    @Expect(chooseLegendCorner(0.0, 0.0, 400.0, 300.0, 80.0, 40.0, [380.0, 30.0, 30.0, 30.0]) == 2)
+}
+
+@Test
+func testChooseLegendCornerReturnsMinusOneWhenAllBlocked(): Unit {
+    let pts = [380.0, 30.0, 30.0, 30.0, 380.0, 280.0, 30.0, 280.0]
+    @Expect(chooseLegendCorner(0.0, 0.0, 400.0, 300.0, 80.0, 40.0, pts) == -1)
+}
+
+@Test
+func testPaletteRecalibratedForBothThemes(): Unit {
+    let l = lightTheme()
+    @Expect(l.paletteSize() == 8)
+    @Expect(l.seriesColor(0) == "#4e79a7")
+    @Expect(darkTheme().seriesColor(0) == "#82b4e6")
+}
+
+@Test
+func testFontHierarchyIsOrdered(): Unit {
+    @Expect(FS_TITLE > FS_AXIS)
+    @Expect(FS_AXIS > FS_TICK)
+    @Expect(FS_TICK > FS_VALUE)
+    @Expect(FS_LEGEND == FS_TICK)
+}
+
+@Test
+func testLineChartDropsDotsWhenTooManyPoints(): Unit {
+    let labels = ArrayList<String>()
+    let vals = ArrayList<Float64>()
+    var i = 0
+    while (i < 60) {
+        labels.add("m${i}")
+        vals.add(Float64(i % 7))
+        i = i + 1
+    }
+    let s = lineChart(labels.toArray(), vals.toArray(), ChartOptions()).render()
+    @Expect(countOf(s, "<circle") == 0)
+}
+
+@Test
+func testLineChartKeepsDotsWhenFewPoints(): Unit {
+    let labels = ["a", "b", "c", "d", "e"]
+    let vals = [1.0, 3.0, 2.0, 5.0, 4.0]
+    let s = lineChart(labels, vals, ChartOptions()).render()
+    @Expect(countOf(s, "<circle") == 5)
+}
+
 // ---------- 工具 ----------
 
 func tempPath(name: String): String {

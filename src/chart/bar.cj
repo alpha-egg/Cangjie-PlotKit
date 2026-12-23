@@ -38,6 +38,7 @@ public func barChartGrouped(labels: Array<String>, series: Array<Series>, opts: 
         base = bottom
     }
 
+    let pts = ArrayList<Float64>()
     var si = 0
     while (si < k) {
         let vals = series[si].values
@@ -59,8 +60,10 @@ public func barChartGrouped(labels: Array<String>, series: Array<Series>, opts: 
                 ry = base - 1.0
             }
             frame.doc.rect(left, ry, barW, rh, color, "", 0.0)
+            pts.add(left + barW / 2.0)
+            pts.add(ry)
             if (opts.showValues) {
-                frame.doc.text(left + barW / 2.0, ry - 6.0, label(vals[i]), "middle", 11.0, th.textColor, 0.0)
+                frame.doc.text(left + barW / 2.0, ry - 6.0, label(vals[i]), "middle", FS_VALUE, th.textColor, 0.0)
             }
             i = i + 1
         }
@@ -69,7 +72,7 @@ public func barChartGrouped(labels: Array<String>, series: Array<Series>, opts: 
 
     frame.drawXLabels(labels)
     if (k > 1) {
-        frame.drawLegend(seriesNames(series))
+        frame.drawLegendSmart(seriesNames(series), pts.toArray())
     }
     return frame
 }

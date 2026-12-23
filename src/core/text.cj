@@ -131,3 +131,46 @@ public func layoutLegend(names: Array<String>, maxW: Float64,
     let boxH = Float64(rows) * lineH + 14.0
     return LegendLayout(rows, cols, widest, boxH)
 }
+
+/** 全项目统一的字号层级 */
+public let FS_TITLE: Float64 = 20.0
+public let FS_AXIS: Float64 = 14.0
+public let FS_TICK: Float64 = 12.5
+public let FS_VALUE: Float64 = 11.5
+public let FS_LEGEND: Float64 = 12.5
+
+/**
+ * 选图例落角: 0 右上, 1 左上, 2 右下, 3 左下.
+ * pts 为绘图区内的数据点坐标 [x1,y1,...], 盒子与任一点相交即视为冲突.
+ * 四个角都冲突时返回 -1, 调用方落回右上.
+ */
+public func chooseLegendCorner(x0: Float64, y0: Float64, w: Float64, h: Float64,
+                               boxW: Float64, boxH: Float64, pts: Array<Float64>): Int64 {
+    let margin = 10.0
+    let lx = x0 + margin
+    let rx = x0 + w - boxW - margin
+    let ty = y0 + margin
+    let byy = y0 + h - boxH - margin
+    let cxs: Array<Float64> = [rx, lx, rx, lx]
+    let cys: Array<Float64> = [ty, ty, byy, byy]
+    var k = 0
+    while (k < 4) {
+        var free = true
+        var i = 0
+        while (i + 1 < pts.size) {
+            let x = pts[i]
+            let y = pts[i + 1]
+            if (x >= cxs[k] - 4.0 && x <= cxs[k] + boxW + 4.0 &&
+                y >= cys[k] - 4.0 && y <= cys[k] + boxH + 4.0) {
+                free = false
+                break
+            }
+            i = i + 2
+        }
+        if (free) {
+            return k
+        }
+        k = k + 1
+    }
+    return -1
+}

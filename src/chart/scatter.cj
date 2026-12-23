@@ -33,6 +33,7 @@ public func scatterChartMulti(series: Array<XYSeries>, opts: ChartOptions): Plot
         }
     }
 
+    let allPts = ArrayList<Float64>()
     var si2 = 0
     while (si2 < series.size) {
         let s = series[si2]
@@ -42,7 +43,9 @@ public func scatterChartMulti(series: Array<XYSeries>, opts: ChartOptions): Plot
         while (i < n) {
             let cx = frame.mapX(s.xs[i])
             let cy = frame.yScale.map(s.ys[i])
-            frame.doc.circle(cx, cy, 4.5, color, th.background, 1.0, 0.85)
+            frame.doc.circle(cx, cy, 4.0, color, th.background, 1.2, 0.85)
+            allPts.add(cx)
+            allPts.add(cy)
             i = i + 1
         }
         si2 = si2 + 1
@@ -58,7 +61,7 @@ public func scatterChartMulti(series: Array<XYSeries>, opts: ChartOptions): Plot
             names.add(s.name)
         }
         if (anyName) {
-            frame.drawLegend(names.toArray())
+            frame.drawLegendSmart(names.toArray(), allPts.toArray())
         }
     }
     return frame
@@ -87,5 +90,5 @@ private func drawTrend(frame: PlotFrame, s: XYSeries, color: String): Unit {
     let y2 = fit[0] * xhi + fit[1]
     frame.doc.dashedLine(frame.mapX(xlo), frame.yScale.map(y1),
                          frame.mapX(xhi), frame.yScale.map(y2),
-                         color, 2.0, "6 4")
+                         color, 1.8, "6 4")
 }
