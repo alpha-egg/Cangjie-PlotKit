@@ -24,8 +24,13 @@ public func barChartGrouped(labels: Array<String>, series: Array<Series>, opts: 
     }
 
     let band = frame.bandWidth(n)
-    let groupW = band * 0.72
-    let barW = groupW / Float64(k)
+    var groupW = band * 0.72
+    var barW = groupW / Float64(k)
+    // 分类很少时限制单根柱子的宽度, 留出呼吸空间
+    if (barW > 64.0) {
+        barW = 64.0
+        groupW = barW * Float64(k)
+    }
 
     // 柱子的基线: 值 0 所在的位置, 越界时收敛到绘图区内
     let top = frame.y0

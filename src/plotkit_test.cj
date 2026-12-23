@@ -495,9 +495,9 @@ func testThemePaletteSizes(): Unit {
 @Test
 func testDarkThemeAdjustedForContrast(): Unit {
     let d = darkTheme()
-    @Expect(d.background == "#1e1e1e")
-    @Expect(d.textColor == "#d4d4d4")
-    @Expect(d.axisColor == "#8a8a8a")
+    @Expect(d.background == "#111418")
+    @Expect(d.textColor == "#c9d1d9")
+    @Expect(d.axisColor == "#7d8799")
 }
 
 @Test
@@ -579,7 +579,7 @@ func testPaletteRecalibratedForBothThemes(): Unit {
     let l = lightTheme()
     @Expect(l.paletteSize() == 10)
     @Expect(l.seriesColor(0) == "#4c72b0")
-    @Expect(darkTheme().seriesColor(0) == "#82b4e6")
+    @Expect(darkTheme().seriesColor(0) == "#58a6ff")
 }
 
 @Test
